@@ -64,7 +64,7 @@
       white-space: nowrap;
     }
 
-    .acoes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .acoes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
     .btn {
       border: none; border-radius: 12px; padding: 10px 8px; font-family: 'Nunito', sans-serif;
       font-weight: 800; font-size: 0.86rem; cursor: pointer;
@@ -72,7 +72,8 @@
     .btn-rel { background: linear-gradient(135deg, var(--rosa), var(--vermelho)); color: #fff; }
     .btn-sec { background: var(--creme); color: var(--azul-escuro); border: 2px solid #bae6fd; }
     .btn-zap { background: #16a34a; color: #fff; }
-    .btn-del { background: #fee2e2; color: #991b1b; }
+    .btn-del { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+    .btn-del-massa { width: 100%; margin-bottom: 12px; }
 
     @media (max-width: 520px) {
       .acoes { grid-template-columns: 1fr 1fr; }
@@ -187,6 +188,7 @@
       <button class="btn btn-rel" id="btnRelatorio">Relatório</button>
       <button class="btn btn-zap" id="btnZap">WhatsApp</button>
     </div>
+    <button class="btn btn-del btn-del-massa" id="btnExcluirSelecionados">Excluir selecionados</button>
 
     <div id="lista" class="lista">Carregando...</div>
   </div>
@@ -426,7 +428,7 @@
 
     async function excluirEdit() {
       const id = document.getElementById('editId').value;
-      if (!id || !confirm('Excluir esta batida?')) return;
+      if (!id || !confirm('Excluir esta batida? Essa ação não pode ser desfeita.')) return;
       fecharEdit();
       await fetch(SCRIPT_URL, {
         method: 'POST', mode: 'no-cors',
@@ -435,6 +437,50 @@
       });
       setTimeout(carregar, 650);
     }
+
+    document.getElementById('btnExcluirSelecionados').addEventListener('click', async () => {
+      const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
+      if (!marcadas.length) {
+        alert('Selecione ao menos um item para excluir.');
+        return;
+      }
+
+      const ok = confirm(
+        `Excluir ${marcadas.length} registro(s) selecionado(s)?\n\nEssa ação não pode ser desfeita.`
+      );
+      if (!ok) return;
+
+      const itens = gruposVisiveis.filter(g => marcadas.includes(g.chave));
+      const idsParaExcluir = [];
+      itens.forEach(g => {
+        if (g.entrada?.id) idsParaExcluir.push(g.entrada.id);
+        if (g.saida?.id) idsParaExcluir.push(g.saida.id);
+      });
+
+      const chavesSet = new Set(marcadas);
+      const idsSet = new Set(idsParaExcluir);
+      batidas = batidas.filter(b => !idsSet.has(b.id));
+      chavesSet.forEach(ch => delete pagos[ch]);
+      render();
+
+      const btn = document.getElementById('btnExcluirSelecionados');
+      btn.disabled = true;
+      btn.textContent = 'Excluindo...';
+
+      try {
+        for (const id of idsParaExcluir) {
+          await fetch(SCRIPT_URL, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'deleteBatida', id })
+          });
+        }
+        setTimeout(carregar, 900);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Excluir selecionados';
+      }
+    });
 
     function obterItensSelecionadosOuVisiveis() {
       const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
