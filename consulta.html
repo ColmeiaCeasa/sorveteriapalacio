@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Palácio do Sorvete — Consulta</title>
 
-  <!-- Ícone da aba no computador e atalhos -->
   <link rel="icon" type="image/jpeg" href="logo.jpeg">
   <link rel="shortcut icon" type="image/jpeg" href="logo.jpeg">
   <link rel="apple-touch-icon" href="logo.jpeg">
@@ -31,8 +30,9 @@
       font-family: 'Nunito', sans-serif;
       background: linear-gradient(160deg, #a8e0ff 0%, #e0f4ff 55%, #ffe6ef 100%);
       min-height: 100vh; padding: 16px 10px 44px; color: var(--azul-escuro);
+      overflow-x: hidden;
     }
-    .wrap { width: 100%; max-width: 680px; margin: 0 auto; }
+    .wrap { width: 100%; max-width: 680px; margin: 0 auto; min-width: 0; }
     .header { text-align: center; margin-bottom: 12px; }
     .logo {
       width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
@@ -48,20 +48,35 @@
     .filtros {
       background: var(--creme); border-radius: 16px; padding: 10px; margin-bottom: 12px;
       display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 14px rgba(2,62,138,0.08);
+      min-width: 0; overflow: hidden;
     }
-    .filtros-linha-1 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .filtros-linha-2 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
-    .campo-filtro label { display: block; font-size: 0.72rem; font-weight: 800; color: var(--azul-medio); margin-bottom: 2px; }
+    .filtros-linha-1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .filtros-linha-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .campo-filtro { min-width: 0; }
+    .campo-filtro label { display: block; font-size: 0.72rem; font-weight: 800; color: var(--azul-medio); margin-bottom: 3px; }
 
     select, input[type="date"], input[type="time"], textarea {
-      width: 100%; padding: 9px; border-radius: 10px; border: 2px solid #bae6fd;
-      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.86rem; color: var(--azul-escuro); background: #fff;
+      display: block;
+      width: 100%; min-width: 0; max-width: 100%;
+      padding: 9px 8px; border-radius: 10px; border: 2px solid #bae6fd;
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.84rem;
+      color: var(--azul-escuro); background: #fff;
+    }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 40px;
     }
 
     .btn-limpar {
-      padding: 9px 11px; border-radius: 10px; border: 2px solid #bae6fd; background: #e0f4ff;
-      color: var(--azul-escuro); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem; cursor: pointer;
-      white-space: nowrap;
+      padding: 9px 12px; min-height: 40px; border-radius: 10px; border: 2px solid #bae6fd;
+      background: #e0f4ff; color: var(--azul-escuro); font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
     }
 
     .acoes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
@@ -128,14 +143,53 @@
     .modal { background: var(--creme); width: 100%; max-width: 380px; border-radius: 18px; padding: 18px; }
     .modal h2 { font-size: 1.1rem; font-weight: 900; margin-bottom: 10px; }
     .modal .row { margin-bottom: 10px; }
-    .modal .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .modal .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
     .modal label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 3px; }
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    /* Animação do logo (carregar, editar, excluir) */
+    .overlay-reg {
+      position: fixed; inset: 0; background: rgba(2, 62, 138, 0.52);
+      backdrop-filter: blur(5px); display: none; align-items: center;
+      justify-content: center; padding: 20px; z-index: 200;
+    }
+    .overlay-reg.open { display: flex; }
+    .overlay-box {
+      background: var(--creme); border: 3px solid #fff; border-radius: 26px;
+      padding: 26px 24px; width: 100%; max-width: 300px; text-align: center;
+      box-shadow: 0 20px 45px rgba(2, 62, 138, 0.28); animation: popEntrada 0.22s ease-out;
+    }
+    .logo-ring-wrap {
+      position: relative; width: 122px; height: 122px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-ring {
+      position: absolute; inset: 0; border-radius: 50%; border: 5px solid transparent;
+      border-top-color: var(--rosa); border-right-color: var(--azul-medio);
+      animation: girarAnel 0.9s linear infinite;
+    }
+    .overlay-reg.sucesso .logo-ring {
+      border-color: var(--verde); animation: none; transform: scale(1.05);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .overlay-logo {
+      width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff; animation: flutuarLogo 1.4s ease-in-out infinite;
+    }
+    .overlay-reg.sucesso .overlay-logo { animation: celebrarLogo 0.45s ease; }
+    .overlay-texto { font-size: 1.08rem; font-weight: 900; color: var(--azul-escuro); }
+    .overlay-sub { margin-top: 4px; font-size: 0.86rem; font-weight: 700; color: var(--azul-medio); }
+    .overlay-reg.sucesso .overlay-texto { color: #065f46; }
+
+    @keyframes girarAnel { to { transform: rotate(360deg); } }
+    @keyframes flutuarLogo { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.03); } }
+    @keyframes celebrarLogo { 0% { transform: scale(0.92); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes popEntrada { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
 
     #areaRelatorio { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
-      .wrap, .modal-bg { display: none !important; }
+      .wrap, .modal-bg, .overlay-reg { display: none !important; }
       #areaRelatorio { display: block !important; padding: 16px; font-family: 'Nunito', sans-serif; }
       table { width: 100%; border-collapse: collapse; margin-top: 12px; }
       th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; font-size: 0.84rem; }
@@ -231,6 +285,17 @@
     </div>
   </div>
 
+  <div id="overlayConsulta" class="overlay-reg" aria-hidden="true">
+    <div class="overlay-box">
+      <div class="logo-ring-wrap">
+        <div class="logo-ring"></div>
+        <img src="logo.jpeg" alt="Palácio do Sorvete" class="overlay-logo" onerror="this.style.display='none'">
+      </div>
+      <div id="overlayTexto" class="overlay-texto">Carregando consulta...</div>
+      <div id="overlaySub" class="overlay-sub">Aguarde um instante</div>
+    </div>
+  </div>
+
   <div id="areaRelatorio"></div>
 
   <script>
@@ -242,6 +307,36 @@
     let pagos = {};
     let gruposVisiveis = [];
     let aguardandoRetornoZap = false;
+
+    const overlayConsulta = document.getElementById('overlayConsulta');
+    const overlayTexto = document.getElementById('overlayTexto');
+    const overlaySub = document.getElementById('overlaySub');
+
+    function abrirOverlay(texto, sub = 'Aguarde um instante') {
+      overlayConsulta.classList.remove('sucesso');
+      overlayTexto.textContent = texto;
+      overlaySub.textContent = sub;
+      overlayConsulta.classList.add('open');
+      overlayConsulta.setAttribute('aria-hidden', 'false');
+    }
+
+    function concluirOverlay(texto, sub = 'Tudo certo', tempo = 900) {
+      overlayConsulta.classList.add('sucesso');
+      overlayTexto.textContent = texto;
+      overlaySub.textContent = sub;
+      return new Promise(resolve => {
+        setTimeout(() => {
+          overlayConsulta.classList.remove('open', 'sucesso');
+          overlayConsulta.setAttribute('aria-hidden', 'true');
+          resolve();
+        }, tempo);
+      });
+    }
+
+    function fecharOverlay() {
+      overlayConsulta.classList.remove('open', 'sucesso');
+      overlayConsulta.setAttribute('aria-hidden', 'true');
+    }
 
     function diaSemana(iso) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -265,23 +360,28 @@
       return `${String(Math.floor(diff / 60)).padStart(2, '0')}:${String(diff % 60).padStart(2, '0')}`;
     }
 
-    async function carregar() {
+    async function carregar(comOverlay = false) {
       if (SCRIPT_URL.includes('COLE_SUA_URL')) {
         document.getElementById('lista').textContent = 'Configure a URL do Apps Script.';
         return;
       }
-      const res = await fetch(SCRIPT_URL);
-      const json = await res.json();
-      batidas = json.batidas || [];
-      funcionarios = json.funcionarios || [];
-      pagos = json.pagos || {};
+      if (comOverlay) abrirOverlay('Carregando consulta...', 'Buscando registros na planilha');
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        batidas = json.batidas || [];
+        funcionarios = json.funcionarios || [];
+        pagos = json.pagos || {};
 
-      const sel = document.getElementById('filtroFunc');
-      const atual = sel.value;
-      sel.innerHTML = '<option value="todos">Todos</option>' + funcionarios.map(f => `<option value="${f}">${f}</option>`).join('');
-      if (atual) sel.value = atual;
+        const sel = document.getElementById('filtroFunc');
+        const atual = sel.value;
+        sel.innerHTML = '<option value="todos">Todos</option>' + funcionarios.map(f => `<option value="${f}">${f}</option>`).join('');
+        if (atual) sel.value = atual;
 
-      render();
+        render();
+      } finally {
+        if (comOverlay) fecharOverlay();
+      }
     }
 
     function montarGrupos() {
@@ -419,24 +519,36 @@
         observacao: document.getElementById('editObs').value.trim()
       };
       fecharEdit();
-      await fetch(SCRIPT_URL, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      setTimeout(carregar, 650);
+      abrirOverlay(id ? 'Salvando alterações...' : 'Salvando batida...', 'Atualizando planilha');
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        await concluirOverlay('Alteração salva!', 'Atualizando lista');
+        setTimeout(() => carregar(false), 650);
+      } catch {
+        fecharOverlay();
+      }
     }
 
     async function excluirEdit() {
       const id = document.getElementById('editId').value;
       if (!id || !confirm('Excluir esta batida? Essa ação não pode ser desfeita.')) return;
       fecharEdit();
-      await fetch(SCRIPT_URL, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'deleteBatida', id })
-      });
-      setTimeout(carregar, 650);
+      abrirOverlay('Excluindo batida...', 'Removendo da planilha');
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'deleteBatida', id })
+        });
+        await concluirOverlay('Batida excluída!', 'Atualizando lista');
+        setTimeout(() => carregar(false), 650);
+      } catch {
+        fecharOverlay();
+      }
     }
 
     document.getElementById('btnExcluirSelecionados').addEventListener('click', async () => {
@@ -467,6 +579,7 @@
       const btn = document.getElementById('btnExcluirSelecionados');
       btn.disabled = true;
       btn.textContent = 'Excluindo...';
+      abrirOverlay(`Excluindo ${marcadas.length} registro(s)...`, 'Removendo da planilha');
 
       try {
         for (const id of idsParaExcluir) {
@@ -476,7 +589,10 @@
             body: JSON.stringify({ action: 'deleteBatida', id })
           });
         }
-        setTimeout(carregar, 900);
+        await concluirOverlay('Registros excluídos!', 'Atualizando consulta');
+        setTimeout(() => carregar(false), 900);
+      } catch {
+        fecharOverlay();
       } finally {
         btn.disabled = false;
         btn.textContent = 'Excluir selecionados';
@@ -491,7 +607,7 @@
     async function atualizarAposEnvioWhatsApp() {
       aguardandoRetornoZap = false;
       document.querySelectorAll('.chk:checked').forEach(c => { c.checked = false; });
-      await carregar();
+      await carregar(false);
     }
 
     document.getElementById('btnLimparDatas').addEventListener('click', () => {
@@ -601,7 +717,7 @@
       document.getElementById(id).addEventListener('change', render);
     });
 
-    carregar();
+    carregar(true);
   </script>
 </body>
 </html>
