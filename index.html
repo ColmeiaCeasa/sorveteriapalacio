@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Palácio do Sorvete — Bater Ponto</title>
 
-  <!-- Ícone da aba no computador e atalhos -->
   <link rel="icon" type="image/jpeg" href="logo.jpeg">
   <link rel="shortcut icon" type="image/jpeg" href="logo.jpeg">
   <link rel="apple-touch-icon" href="logo.jpeg">
@@ -34,8 +33,9 @@
       justify-content: center;
       padding: 18px 12px 40px;
       color: var(--azul-escuro);
+      overflow-x: hidden;
     }
-    .wrap { width: 100%; max-width: 440px; }
+    .wrap { width: 100%; max-width: 440px; min-width: 0; }
     .header { text-align: center; margin-bottom: 14px; }
     .logo {
       width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
@@ -55,17 +55,26 @@
     .card {
       background: var(--creme); border-radius: 22px; padding: 20px 16px;
       box-shadow: 0 12px 28px rgba(2, 62, 138, 0.12); border: 3px solid #fff;
+      min-width: 0; overflow: hidden;
     }
-    .group { margin-bottom: 14px; }
+    .group { margin-bottom: 14px; min-width: 0; }
     label { display: block; font-weight: 800; font-size: 0.88rem; margin-bottom: 6px; }
     input, select, textarea {
-      width: 100%; padding: 12px; border-radius: 13px; border: 2px solid #bae6fd;
+      display: block;
+      width: 100%; min-width: 0; max-width: 100%;
+      padding: 12px; border-radius: 13px; border: 2px solid #bae6fd;
       background: #fff; font-family: 'Nunito', sans-serif; font-size: 0.98rem;
       font-weight: 700; color: var(--azul-escuro); outline: none;
     }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 48px;
+      text-align: center;
+    }
     input:focus, select:focus, textarea:focus { border-color: var(--rosa); }
 
-    .func-row { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
+    .func-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
     .btn-plus {
       border: none; border-radius: 13px; background: var(--azul-escuro); color: #fff;
       font-size: 1.4rem; font-weight: 900; cursor: pointer;
@@ -80,11 +89,11 @@
     .tipo-btn.ativo-entrada { background: #d1fae5; border-color: var(--verde); color: #065f46; }
     .tipo-btn.ativo-saida { background: #ffe4e6; border-color: var(--vermelho); color: #9f1239; }
 
-    .hora-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .hora-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
     .btn-agora {
       padding: 12px 14px; border: none; border-radius: 13px; background: #e0f4ff;
       color: var(--azul-escuro); font-family: 'Nunito', sans-serif; font-weight: 800;
-      font-size: 0.88rem; cursor: pointer;
+      font-size: 0.88rem; cursor: pointer; white-space: nowrap; min-height: 48px;
     }
 
     .btn-submit {
@@ -114,94 +123,42 @@
 
     /* Animação do logo ao registrar */
     .overlay-reg {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 62, 138, 0.52);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 200;
+      position: fixed; inset: 0; background: rgba(2, 62, 138, 0.52);
+      backdrop-filter: blur(5px); display: none; align-items: center;
+      justify-content: center; padding: 20px; z-index: 200;
     }
     .overlay-reg.open { display: flex; }
     .overlay-box {
-      background: var(--creme);
-      border: 3px solid #fff;
-      border-radius: 26px;
-      padding: 26px 24px;
-      width: 100%;
-      max-width: 300px;
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(2, 62, 138, 0.28);
-      animation: popEntrada 0.22s ease-out;
+      background: var(--creme); border: 3px solid #fff; border-radius: 26px;
+      padding: 26px 24px; width: 100%; max-width: 300px; text-align: center;
+      box-shadow: 0 20px 45px rgba(2, 62, 138, 0.28); animation: popEntrada 0.22s ease-out;
     }
     .logo-ring-wrap {
-      position: relative;
-      width: 122px;
-      height: 122px;
-      margin: 0 auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 122px; height: 122px; margin: 0 auto 14px;
+      display: flex; align-items: center; justify-content: center;
     }
     .logo-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 5px solid transparent;
-      border-top-color: var(--rosa);
-      border-right-color: var(--azul-medio);
+      position: absolute; inset: 0; border-radius: 50%; border: 5px solid transparent;
+      border-top-color: var(--rosa); border-right-color: var(--azul-medio);
       animation: girarAnel 0.9s linear infinite;
     }
     .overlay-reg.sucesso .logo-ring {
-      border-color: var(--verde);
-      animation: none;
-      transform: scale(1.05);
+      border-color: var(--verde); animation: none; transform: scale(1.05);
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
     .overlay-logo {
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #fff;
-      animation: flutuarLogo 1.4s ease-in-out infinite;
+      width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff; animation: flutuarLogo 1.4s ease-in-out infinite;
     }
-    .overlay-reg.sucesso .overlay-logo {
-      animation: celebrarLogo 0.45s ease;
-    }
-    .overlay-texto {
-      font-size: 1.08rem;
-      font-weight: 900;
-      color: var(--azul-escuro);
-    }
-    .overlay-sub {
-      margin-top: 4px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--azul-medio);
-    }
-    .overlay-reg.sucesso .overlay-texto {
-      color: #065f46;
-    }
+    .overlay-reg.sucesso .overlay-logo { animation: celebrarLogo 0.45s ease; }
+    .overlay-texto { font-size: 1.08rem; font-weight: 900; color: var(--azul-escuro); }
+    .overlay-sub { margin-top: 4px; font-size: 0.86rem; font-weight: 700; color: var(--azul-medio); }
+    .overlay-reg.sucesso .overlay-texto { color: #065f46; }
 
-    @keyframes girarAnel {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes flutuarLogo {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-5px) scale(1.03); }
-    }
-    @keyframes celebrarLogo {
-      0% { transform: scale(0.92); }
-      60% { transform: scale(1.1); }
-      100% { transform: scale(1); }
-    }
-    @keyframes popEntrada {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
-    }
+    @keyframes girarAnel { to { transform: rotate(360deg); } }
+    @keyframes flutuarLogo { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.03); } }
+    @keyframes celebrarLogo { 0% { transform: scale(0.92); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes popEntrada { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
   </style>
 </head>
 <body>
@@ -269,7 +226,6 @@
     </div>
   </div>
 
-  <!-- Animação ao registrar -->
   <div id="overlayRegistro" class="overlay-reg" aria-hidden="true">
     <div class="overlay-box">
       <div class="logo-ring-wrap">
