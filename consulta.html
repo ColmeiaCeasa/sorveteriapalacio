@@ -36,11 +36,21 @@
 
     .filtros {
       background: var(--creme); border-radius: 16px; padding: 10px; margin-bottom: 12px;
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; box-shadow: 0 6px 14px rgba(2,62,138,0.08);
+      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 14px rgba(2,62,138,0.08);
     }
+    .filtros-linha-1 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .filtros-linha-2 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+    .campo-filtro label { display: block; font-size: 0.72rem; font-weight: 800; color: var(--azul-medio); margin-bottom: 2px; }
+
     select, input[type="date"], input[type="time"], textarea {
       width: 100%; padding: 9px; border-radius: 10px; border: 2px solid #bae6fd;
       font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.86rem; color: var(--azul-escuro); background: #fff;
+    }
+
+    .btn-limpar {
+      padding: 9px 11px; border-radius: 10px; border: 2px solid #bae6fd; background: #e0f4ff;
+      color: var(--azul-escuro); font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+      white-space: nowrap;
     }
 
     .acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -128,13 +138,31 @@
     </div>
 
     <div class="filtros">
-      <select id="filtroFunc"><option value="todos">Todos</option></select>
-      <select id="filtroStatus">
-        <option value="todos">Status</option>
-        <option value="pendente">Pendentes</option>
-        <option value="pago">Pagos</option>
-      </select>
-      <input type="date" id="filtroData">
+      <div class="filtros-linha-1">
+        <div class="campo-filtro">
+          <label for="filtroFunc">Funcionário</label>
+          <select id="filtroFunc"><option value="todos">Todos</option></select>
+        </div>
+        <div class="campo-filtro">
+          <label for="filtroStatus">Status</label>
+          <select id="filtroStatus">
+            <option value="todos">Todos</option>
+            <option value="pendente">Pendentes</option>
+            <option value="pago">Pagos</option>
+          </select>
+        </div>
+      </div>
+      <div class="filtros-linha-2">
+        <div class="campo-filtro">
+          <label for="filtroInicio">De</label>
+          <input type="date" id="filtroInicio">
+        </div>
+        <div class="campo-filtro">
+          <label for="filtroFim">Até</label>
+          <input type="date" id="filtroFim">
+        </div>
+        <button type="button" class="btn-limpar" id="btnLimparDatas">Limpar</button>
+      </div>
     </div>
 
     <div class="acoes">
@@ -202,6 +230,11 @@
       return `${m[3]}/${m[2]} • ${DIAS[dt.getDay()]}`;
     }
 
+    function formatarBR(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+
     function diffHoras(ent, sai) {
       if (!ent || !sai) return '--:--';
       const [h1, m1] = ent.split(':').map(Number);
@@ -249,20 +282,22 @@
     function render() {
       const fFunc = document.getElementById('filtroFunc').value;
       const fStatus = document.getElementById('filtroStatus').value;
-      const fData = document.getElementById('filtroData').value;
+      const fInicio = document.getElementById('filtroInicio').value;
+      const fFim = document.getElementById('filtroFim').value;
 
       gruposVisiveis = montarGrupos().filter(g => {
         const isPago = !!pagos[g.chave];
         if (fFunc !== 'todos' && g.funcionario !== fFunc) return false;
         if (fStatus === 'pago' && !isPago) return false;
         if (fStatus === 'pendente' && isPago) return false;
-        if (fData && g.data !== fData) return false;
+        if (fInicio && g.data < fInicio) return false;
+        if (fFim && g.data > fFim) return false;
         return true;
       });
 
       const lista = document.getElementById('lista');
       if (gruposVisiveis.length === 0) {
-        lista.innerHTML = '<div class="card">Nenhum registro encontrado.</div>';
+        lista.innerHTML = '<div class="card">Nenhum registro encontrado no período.</div>';
         return;
       }
 
@@ -384,6 +419,12 @@
       setTimeout(carregar, 650);
     }
 
+    document.getElementById('btnLimparDatas').addEventListener('click', () => {
+      document.getElementById('filtroInicio').value = '';
+      document.getElementById('filtroFim').value = '';
+      render();
+    });
+
     document.getElementById('btnTodos').addEventListener('click', () => {
       const chks = Array.from(document.querySelectorAll('.chk'));
       const all = chks.every(c => c.checked);
@@ -394,6 +435,12 @@
       const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
       const itens = marcadas.length ? gruposVisiveis.filter(g => marcadas.includes(g.chave)) : gruposVisiveis;
       if (!itens.length) return;
+
+      const fInicio = document.getElementById('filtroInicio').value;
+      const fFim = document.getElementById('filtroFim').value;
+      const periodoTxt = (fInicio || fFim)
+        ? `Período: ${fInicio ? formatarBR(fInicio) : 'início'} até ${fFim ? formatarBR(fFim) : 'hoje'}`
+        : 'Período: todos os dias';
 
       const linhas = itens.map(g => `
         <tr>
@@ -409,6 +456,7 @@
 
       document.getElementById('areaRelatorio').innerHTML = `
         <h2 style="color:#023e8a">Palácio do Sorvete — Relatório</h2>
+        <p style="margin:4px 0 8px;font-size:0.88rem;">${periodoTxt}</p>
         <table>
           <thead><tr><th>Data</th><th>Funcionário</th><th>Entrada</th><th>Saída</th><th>Total</th><th>Status</th><th>Obs.</th></tr></thead>
           <tbody>${linhas}</tbody>
@@ -417,7 +465,7 @@
       window.print();
     });
 
-    ['filtroFunc', 'filtroStatus', 'filtroData'].forEach(id => {
+    ['filtroFunc', 'filtroStatus', 'filtroInicio', 'filtroFim'].forEach(id => {
       document.getElementById(id).addEventListener('change', render);
     });
 
