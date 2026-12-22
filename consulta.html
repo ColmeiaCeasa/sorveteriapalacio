@@ -241,6 +241,7 @@
     let funcionarios = [];
     let pagos = {};
     let gruposVisiveis = [];
+    let aguardandoRetornoZap = false;
 
     function diaSemana(iso) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
@@ -487,6 +488,12 @@
       return marcadas.length ? gruposVisiveis.filter(g => marcadas.includes(g.chave)) : gruposVisiveis;
     }
 
+    async function atualizarAposEnvioWhatsApp() {
+      aguardandoRetornoZap = false;
+      document.querySelectorAll('.chk:checked').forEach(c => { c.checked = false; });
+      await carregar();
+    }
+
     document.getElementById('btnLimparDatas').addEventListener('click', () => {
       document.getElementById('filtroInicio').value = '';
       document.getElementById('filtroFim').value = '';
@@ -499,7 +506,7 @@
       chks.forEach(c => c.checked = !all);
     });
 
-    document.getElementById('btnZap').addEventListener('click', async () => {
+    document.getElementById('btnZap').addEventListener('click', () => {
       const itens = obterItensSelecionadosOuVisiveis();
       if (!itens.length) {
         alert('Nenhum registro para enviar.');
@@ -522,15 +529,38 @@
       });
 
       const texto = ['*Palácio do Sorvete — Controle de Horas*', periodoTxt, '', ...linhas].join('\n');
-      const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
 
       if (navigator.clipboard?.writeText) {
-        try { await navigator.clipboard.writeText(texto); } catch (_) {}
+        navigator.clipboard.writeText(texto).catch(() => {});
       }
 
-      const janela = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!janela) {
-        alert('Texto copiado! Cole no WhatsApp se a janela não abrir.');
+      aguardandoRetornoZap = true;
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => {
+        if (aguardandoRetornoZap) {
+          atualizarAposEnvioWhatsApp();
+        }
+      }, 1400);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && aguardandoRetornoZap) {
+        atualizarAposEnvioWhatsApp();
+      }
+    });
+
+    window.addEventListener('pageshow', (ev) => {
+      if (ev.persisted || aguardandoRetornoZap) {
+        atualizarAposEnvioWhatsApp();
       }
     });
 
