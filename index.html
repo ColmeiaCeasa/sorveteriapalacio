@@ -111,6 +111,97 @@
     .modal h2 { font-size: 1.15rem; font-weight: 900; margin-bottom: 12px; }
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
     .modal-btns button { padding: 11px; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer; }
+
+    /* Animação do logo ao registrar */
+    .overlay-reg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 62, 138, 0.52);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .overlay-reg.open { display: flex; }
+    .overlay-box {
+      background: var(--creme);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      padding: 26px 24px;
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(2, 62, 138, 0.28);
+      animation: popEntrada 0.22s ease-out;
+    }
+    .logo-ring-wrap {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 5px solid transparent;
+      border-top-color: var(--rosa);
+      border-right-color: var(--azul-medio);
+      animation: girarAnel 0.9s linear infinite;
+    }
+    .overlay-reg.sucesso .logo-ring {
+      border-color: var(--verde);
+      animation: none;
+      transform: scale(1.05);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .overlay-logo {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fff;
+      animation: flutuarLogo 1.4s ease-in-out infinite;
+    }
+    .overlay-reg.sucesso .overlay-logo {
+      animation: celebrarLogo 0.45s ease;
+    }
+    .overlay-texto {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--azul-escuro);
+    }
+    .overlay-sub {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--azul-medio);
+    }
+    .overlay-reg.sucesso .overlay-texto {
+      color: #065f46;
+    }
+
+    @keyframes girarAnel {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes flutuarLogo {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+    @keyframes celebrarLogo {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes popEntrada {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -178,6 +269,18 @@
     </div>
   </div>
 
+  <!-- Animação ao registrar -->
+  <div id="overlayRegistro" class="overlay-reg" aria-hidden="true">
+    <div class="overlay-box">
+      <div class="logo-ring-wrap">
+        <div class="logo-ring"></div>
+        <img src="logo.jpeg" alt="Palácio do Sorvete" class="overlay-logo" onerror="this.style.display='none'">
+      </div>
+      <div id="overlayTexto" class="overlay-texto">Registrando batida...</div>
+      <div id="overlaySub" class="overlay-sub">Aguarde um instante</div>
+    </div>
+  </div>
+
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGEZE_sVzt1O9g5x6rYboVY_blc8kQcphHXXt4LVNWP5U2YuFIc4AjEk7hgLMuwcESZA/exec';
 
@@ -187,6 +290,32 @@
     const inputHora = document.getElementById('hora');
     const inputObs = document.getElementById('observacao');
     const toast = document.getElementById('toast');
+    const overlayReg = document.getElementById('overlayRegistro');
+    const overlayTexto = document.getElementById('overlayTexto');
+    const overlaySub = document.getElementById('overlaySub');
+
+    function abrirOverlaySalvando(tipoLabel) {
+      overlayReg.classList.remove('sucesso');
+      overlayTexto.textContent = `Registrando ${tipoLabel.toLowerCase()}...`;
+      overlaySub.textContent = 'Salvando na planilha';
+      overlayReg.classList.add('open');
+      overlayReg.setAttribute('aria-hidden', 'false');
+    }
+
+    function mostrarOverlaySucesso(tipoLabel) {
+      overlayReg.classList.add('sucesso');
+      overlayTexto.textContent = 'Registro salvo com sucesso!';
+      overlaySub.textContent = `${tipoLabel} anotada`;
+      setTimeout(() => {
+        overlayReg.classList.remove('open', 'sucesso');
+        overlayReg.setAttribute('aria-hidden', 'true');
+      }, 1200);
+    }
+
+    function fecharOverlayErro() {
+      overlayReg.classList.remove('open', 'sucesso');
+      overlayReg.setAttribute('aria-hidden', 'true');
+    }
 
     function horaAgora() {
       const d = new Date();
@@ -256,8 +385,10 @@
       ev.preventDefault();
       if (!selectFunc.value) return;
       const btn = document.getElementById('btnSalvar');
+      const tipoLabel = tipoAtual === 'ENTRADA' ? 'Entrada' : 'Saída';
       btn.disabled = true;
       btn.textContent = 'Salvando...';
+      abrirOverlaySalvando(tipoLabel);
 
       try {
         await fetch(SCRIPT_URL, {
@@ -272,10 +403,12 @@
             observacao: inputObs.value.trim()
           })
         });
-        mostrarToast(`${tipoAtual === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada!`, true);
+        mostrarOverlaySucesso(tipoLabel);
+        mostrarToast(`${tipoLabel} registrada!`, true);
         inputObs.value = '';
         preencherAgora();
       } catch {
+        fecharOverlayErro();
         mostrarToast('Erro ao registrar.', false);
       } finally {
         btn.disabled = false;
