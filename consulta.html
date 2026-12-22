@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Palácio do Sorvete — Consulta</title>
+
+  <!-- Ícone da aba no computador e atalhos -->
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="shortcut icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="apple-touch-icon" href="logo.jpeg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Palácio Ponto">
+  <meta name="application-name" content="Palácio Ponto">
+  <meta name="theme-color" content="#023e8a">
+
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -53,14 +64,20 @@
       white-space: nowrap;
     }
 
-    .acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .acoes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
     .btn {
-      border: none; border-radius: 12px; padding: 10px; font-family: 'Nunito', sans-serif;
-      font-weight: 800; font-size: 0.88rem; cursor: pointer;
+      border: none; border-radius: 12px; padding: 10px 8px; font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 0.86rem; cursor: pointer;
     }
     .btn-rel { background: linear-gradient(135deg, var(--rosa), var(--vermelho)); color: #fff; }
     .btn-sec { background: var(--creme); color: var(--azul-escuro); border: 2px solid #bae6fd; }
+    .btn-zap { background: #16a34a; color: #fff; }
     .btn-del { background: #fee2e2; color: #991b1b; }
+
+    @media (max-width: 520px) {
+      .acoes { grid-template-columns: 1fr 1fr; }
+      #btnZap { grid-column: 1 / -1; }
+    }
 
     .lista { display: flex; flex-direction: column; gap: 9px; }
     .card {
@@ -167,7 +184,8 @@
 
     <div class="acoes">
       <button class="btn btn-sec" id="btnTodos">Selecionar todos</button>
-      <button class="btn btn-rel" id="btnRelatorio">Relatório selecionados</button>
+      <button class="btn btn-rel" id="btnRelatorio">Relatório</button>
+      <button class="btn btn-zap" id="btnZap">WhatsApp</button>
     </div>
 
     <div id="lista" class="lista">Carregando...</div>
@@ -214,7 +232,6 @@
   <div id="areaRelatorio"></div>
 
   <script>
-    // 👇 COLE A MESMA URL DO APPS SCRIPT AQUI
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGEZE_sVzt1O9g5x6rYboVY_blc8kQcphHXXt4LVNWP5U2YuFIc4AjEk7hgLMuwcESZA/exec';
 
     const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -419,6 +436,11 @@
       setTimeout(carregar, 650);
     }
 
+    function obterItensSelecionadosOuVisiveis() {
+      const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
+      return marcadas.length ? gruposVisiveis.filter(g => marcadas.includes(g.chave)) : gruposVisiveis;
+    }
+
     document.getElementById('btnLimparDatas').addEventListener('click', () => {
       document.getElementById('filtroInicio').value = '';
       document.getElementById('filtroFim').value = '';
@@ -431,9 +453,43 @@
       chks.forEach(c => c.checked = !all);
     });
 
+    document.getElementById('btnZap').addEventListener('click', async () => {
+      const itens = obterItensSelecionadosOuVisiveis();
+      if (!itens.length) {
+        alert('Nenhum registro para enviar.');
+        return;
+      }
+
+      const fInicio = document.getElementById('filtroInicio').value;
+      const fFim = document.getElementById('filtroFim').value;
+      const periodoTxt = (fInicio || fFim)
+        ? `Período: ${fInicio ? formatarBR(fInicio) : 'início'} até ${fFim ? formatarBR(fFim) : 'hoje'}`
+        : 'Período: todos os dias';
+
+      const linhas = itens.map(g => {
+        const ent = g.entrada ? g.entrada.hora : 'Falta entrada';
+        const sai = g.saida ? g.saida.hora : 'Falta saída';
+        const tot = (g.entrada && g.saida) ? diffHoras(g.entrada.hora, g.saida.hora) : 'Pendente';
+        const status = pagos[g.chave] ? 'Pago' : 'Pendente';
+        const obs = g.obs.length ? `\n   Obs: ${g.obs.join(' • ')}` : '';
+        return `• *${g.funcionario}* — ${diaSemana(g.data)}\n   Entrada: ${ent} | Saída: ${sai} | Total: ${tot} (${status})${obs}`;
+      });
+
+      const texto = ['*Palácio do Sorvete — Controle de Horas*', periodoTxt, '', ...linhas].join('\n');
+      const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+
+      if (navigator.clipboard?.writeText) {
+        try { await navigator.clipboard.writeText(texto); } catch (_) {}
+      }
+
+      const janela = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!janela) {
+        alert('Texto copiado! Cole no WhatsApp se a janela não abrir.');
+      }
+    });
+
     document.getElementById('btnRelatorio').addEventListener('click', () => {
-      const marcadas = Array.from(document.querySelectorAll('.chk:checked')).map(c => c.value);
-      const itens = marcadas.length ? gruposVisiveis.filter(g => marcadas.includes(g.chave)) : gruposVisiveis;
+      const itens = obterItensSelecionadosOuVisiveis();
       if (!itens.length) return;
 
       const fInicio = document.getElementById('filtroInicio').value;
