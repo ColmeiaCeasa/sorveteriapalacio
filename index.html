@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Palácio do Sorvete — Lançamento de Horas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul-escuro: #023e8a;
+      --azul-medio: #0077b6;
+      --azul-claro: #7dd3fc;
+      --azul-fundo: #e0f4ff;
+      --rosa: #ff5c8a;
+      --vermelho: #e63946;
+      --creme: #fffdf7;
+      --verde: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #a8e0ff 0%, #e0f4ff 50%, #ffe6ef 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 40px;
+      color: var(--azul-escuro);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    /* Cabeçalho com Logo */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .logo {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 8px 20px rgba(2, 62, 138, 0.2);
+      background: var(--creme);
+    }
+
+    .header h1 {
+      margin-top: 10px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--azul-escuro);
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: var(--azul-medio);
+      font-weight: 700;
+    }
+
+    /* Navegação entre páginas */
+    .nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      text-align: center;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .nav a.active {
+      background: var(--azul-escuro);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 62, 138, 0.25);
+    }
+
+    .nav a.inactive {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--azul-escuro);
+      border: 2px solid #bae6fd;
+    }
+
+    .nav a.inactive:hover {
+      background: #fff;
+      border-color: var(--rosa);
+    }
+
+    /* Card do Formulário */
+    .card {
+      background: var(--creme);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 30px rgba(2, 62, 138, 0.12);
+      border: 3px solid #fff;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--azul-escuro);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid #bae6fd;
+      background: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--azul-escuro);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--rosa);
+      box-shadow: 0 0 0 3px rgba(255, 92, 138, 0.2);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Preview de Horas */
+    .preview-horas {
+      background: linear-gradient(135deg, #e0f4ff, #ffe6ef);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 2px dashed var(--azul-claro);
+    }
+
+    .preview-horas span {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--azul-medio);
+    }
+
+    .preview-horas strong {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--vermelho);
+    }
+
+    /* Botão Salvar */
+    .btn-save {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--rosa), var(--vermelho));
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(230, 57, 70, 0.3);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-save:active { transform: scale(0.98); }
+    .btn-save:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* Toast de feedback */
+    .toast {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .toast.success { display: block; background: #d1fae5; color: #065f46; }
+    .toast.error { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="logo.jpeg" alt="Palácio do Sorvete" class="logo" onerror="this.style.display='none'">
+      <h1>Controle de Horas</h1>
+      <p>Palácio do Sorvete</p>
+    </div>
+
+    <div class="nav">
+      <a href="index.html" class="active">📝 Lançar Dia</a>
+      <a href="consulta.html" class="inactive">📋 Consultar Dias</a>
+    </div>
+
+    <div class="card">
+      <form id="formLancamento">
+        <div class="form-group">
+          <label for="data">📅 Data Trabalhada</label>
+          <input type="date" id="data" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="entrada">⏰ Entrada</label>
+            <input type="time" id="entrada" required>
+          </div>
+          <div class="form-group">
+            <label for="saida">🏁 Saída</label>
+            <input type="time" id="saida" required>
+          </div>
+        </div>
+
+        <div class="preview-horas">
+          <span>Total estimado no dia</span>
+          <strong id="totalHoras">--:--</strong>
+        </div>
+
+        <div class="form-group">
+          <label for="observacao">💬 Observação (opcional)</label>
+          <textarea id="observacao" rows="2" placeholder="Ex: Cobri horário da tarde, movimento alto..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-save" id="btnSalvar">Salvar Lançamento</button>
+      </form>
+
+      <div id="toast" class="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    // 👇 COLE A URL DO SEU GOOGLE APPS SCRIPT AQUI
+    const SCRIPT_URL = 'COLE_SUA_URL_DO_APP_SCRIPT_AQUI';
+
+    const inputData = document.getElementById('data');
+    const inputEntrada = document.getElementById('entrada');
+    const inputSaida = document.getElementById('saida');
+    const inputObs = document.getElementById('observacao');
+    const totalHorasEl = document.getElementById('totalHoras');
+    const btnSalvar = document.getElementById('btnSalvar');
+    const toast = document.getElementById('toast');
+
+    // Definir data de hoje por padrão
+    const hoje = new Date();
+    inputData.value = hoje.toISOString().split('T')[0];
+
+    function atualizarPreview() {
+      const e = inputEntrada.value;
+      const s = inputSaida.value;
+      if (!e || !s) {
+        totalHorasEl.textContent = '--:--';
+        return;
+      }
+      const [h1, m1] = e.split(':').map(Number);
+      const [h2, m2] = s.split(':').map(Number);
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 24 * 60;
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      totalHorasEl.textContent = `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}min`;
+    }
+
+    inputEntrada.addEventListener('input', atualizarPreview);
+    inputSaida.addEventListener('input', atualizarPreview);
+
+    function mostrarToast(msg, tipo) {
+      toast.textContent = msg;
+      toast.className = `toast ${tipo}`;
+      setTimeout(() => { toast.className = 'toast'; }, 4000);
+    }
+
+    document.getElementById('formLancamento').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (SCRIPT_URL.includes('COLE_SUA_URL')) {
+        mostrarToast('⚠️ Configure a URL do Google Apps Script no código primeiro!', 'error');
+        return;
+      }
+
+      btnSalvar.disabled = true;
+      btnSalvar.textContent = 'Salvando...';
+
+      const payload = {
+        action: 'add',
+        data: inputData.value,
+        entrada: inputEntrada.value,
+        saida: inputSaida.value,
+        observacao: inputObs.value.trim()
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        mostrarToast('✅ Dia salvo com sucesso na planilha!', 'success');
+        inputEntrada.value = '';
+        inputSaida.value = '';
+        inputObs.value = '';
+        atualizarPreview();
+      } catch (err) {
+        mostrarToast('❌ Erro ao salvar. Tente novamente.', 'error');
+      } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = 'Salvar Lançamento';
+      }
+    });
+  </script>
+</body>
+</html>
