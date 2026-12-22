@@ -121,7 +121,7 @@
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
     .modal-btns button { padding: 11px; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer; }
 
-    /* Animação do logo ao registrar */
+    /* Animação do logo ao iniciar / registrar */
     .overlay-reg {
       position: fixed; inset: 0; background: rgba(2, 62, 138, 0.52);
       backdrop-filter: blur(5px); display: none; align-items: center;
@@ -232,7 +232,7 @@
         <div class="logo-ring"></div>
         <img src="logo.jpeg" alt="Palácio do Sorvete" class="overlay-logo" onerror="this.style.display='none'">
       </div>
-      <div id="overlayTexto" class="overlay-texto">Registrando batida...</div>
+      <div id="overlayTexto" class="overlay-texto">INICIANDO SISTEMA</div>
       <div id="overlaySub" class="overlay-sub">Aguarde um instante</div>
     </div>
   </div>
@@ -250,10 +250,10 @@
     const overlayTexto = document.getElementById('overlayTexto');
     const overlaySub = document.getElementById('overlaySub');
 
-    function abrirOverlaySalvando(tipoLabel) {
+    function abrirOverlaySalvando(titulo, sub = 'Salvando na planilha') {
       overlayReg.classList.remove('sucesso');
-      overlayTexto.textContent = `Registrando ${tipoLabel.toLowerCase()}...`;
-      overlaySub.textContent = 'Salvando na planilha';
+      overlayTexto.textContent = titulo;
+      overlaySub.textContent = sub;
       overlayReg.classList.add('open');
       overlayReg.setAttribute('aria-hidden', 'false');
     }
@@ -344,7 +344,7 @@
       const tipoLabel = tipoAtual === 'ENTRADA' ? 'Entrada' : 'Saída';
       btn.disabled = true;
       btn.textContent = 'Salvando...';
-      abrirOverlaySalvando(tipoLabel);
+      abrirOverlaySalvando(`Registrando ${tipoLabel.toLowerCase()}...`, 'Salvando na planilha');
 
       try {
         await fetch(SCRIPT_URL, {
@@ -372,7 +372,21 @@
       }
     });
 
-    carregarFuncionarios();
+    async function iniciarSistema() {
+      abrirOverlaySalvando('INICIANDO SISTEMA', 'Carregando funcionários...');
+      const travaSeguranca = setTimeout(() => {
+        fecharOverlayErro();
+      }, 8000);
+
+      try {
+        await carregarFuncionarios();
+      } finally {
+        clearTimeout(travaSeguranca);
+        fecharOverlayErro();
+      }
+    }
+
+    iniciarSistema();
   </script>
 </body>
 </html>
