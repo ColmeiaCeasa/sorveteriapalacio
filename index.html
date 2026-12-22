@@ -47,12 +47,12 @@
     }
     .group { margin-bottom: 14px; }
     label { display: block; font-weight: 800; font-size: 0.88rem; margin-bottom: 6px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 12px; border-radius: 13px; border: 2px solid #bae6fd;
-      background: #fff; font-family: 'Nunito', sans-serif; font-size: 1rem;
+      background: #fff; font-family: 'Nunito', sans-serif; font-size: 0.98rem;
       font-weight: 700; color: var(--azul-escuro); outline: none;
     }
-    input:focus, select:focus { border-color: var(--rosa); }
+    input:focus, select:focus, textarea:focus { border-color: var(--rosa); }
 
     .func-row { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
     .btn-plus {
@@ -146,6 +146,11 @@
         </div>
       </div>
 
+      <div class="group">
+        <label for="observacao">Observação (opcional)</label>
+        <textarea id="observacao" rows="2" placeholder="Ex: Cobri horário, troca de turno..."></textarea>
+      </div>
+
       <button type="submit" class="btn-submit" id="btnSalvar">Registrar</button>
       <div id="toast" class="toast"></div>
     </form>
@@ -164,12 +169,13 @@
 
   <script>
     // 👇 COLE A URL DO SEU APPS SCRIPT AQUI
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycAMQOdLSkzDZYt_r2UeMXiu3thHSc7VzoZVlQhjuF1QBGatvtscf9oU_uk2yz9OY8Xw/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGEZE_sVzt1O9g5x6rYboVY_blc8kQcphHXXt4LVNWP5U2YuFIc4AjEk7hgLMuwcESZA/exec';
 
     let tipoAtual = 'ENTRADA';
     const selectFunc = document.getElementById('funcionario');
     const inputData = document.getElementById('data');
     const inputHora = document.getElementById('hora');
+    const inputObs = document.getElementById('observacao');
     const toast = document.getElementById('toast');
 
     function horaAgora() {
@@ -252,10 +258,12 @@
             funcionario: selectFunc.value,
             tipo: tipoAtual,
             data: inputData.value,
-            hora: inputHora.value
+            hora: inputHora.value,
+            observacao: inputObs.value.trim()
           })
         });
         mostrarToast(`${tipoAtual === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada!`, true);
+        inputObs.value = '';
         preencherAgora();
       } catch {
         mostrarToast('Erro ao registrar.', false);
