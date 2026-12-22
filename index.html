@@ -3,383 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Palácio do Sorvete — Lançamento de Horas</title>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <title>Palácio do Sorvete — Bater Ponto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --azul-escuro: #023e8a;
       --azul-medio: #0077b6;
-      --azul-claro: #7dd3fc;
       --rosa: #ff5c8a;
       --vermelho: #e63946;
       --creme: #fffdf7;
+      --verde: #10b981;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Nunito', sans-serif;
-      background: linear-gradient(160deg, #a8e0ff 0%, #e0f4ff 50%, #ffe6ef 100%);
+      background: linear-gradient(160deg, #a8e0ff 0%, #e0f4ff 55%, #ffe6ef 100%);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 12px 36px;
+      justify-content: center;
+      padding: 18px 12px 40px;
       color: var(--azul-escuro);
     }
-
-    .container {
-      width: 100%;
-      max-width: 460px;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
-
+    .wrap { width: 100%; max-width: 440px; }
+    .header { text-align: center; margin-bottom: 14px; }
     .logo {
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 4px solid #fff;
-      box-shadow: 0 8px 20px rgba(2, 62, 138, 0.2);
+      width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #fff; box-shadow: 0 8px 20px rgba(2, 62, 138, 0.18);
       background: var(--creme);
     }
+    .header h1 { margin-top: 8px; font-size: 1.35rem; font-weight: 900; }
 
-    .header h1 {
-      margin-top: 8px;
-      font-size: 1.4rem;
-      font-weight: 900;
-    }
-
-    .header p {
-      font-size: 0.9rem;
-      color: var(--azul-medio);
-      font-weight: 700;
-    }
-
-    .nav {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .nav a {
-      text-decoration: none;
-      text-align: center;
-      padding: 11px 8px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 0.9rem;
+      text-decoration: none; text-align: center; padding: 11px; border-radius: 14px;
+      font-weight: 800; font-size: 0.92rem;
     }
-
-    .nav a.active {
-      background: var(--azul-escuro);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(2, 62, 138, 0.25);
-    }
-
-    .nav a.inactive {
-      background: rgba(255, 255, 255, 0.85);
-      color: var(--azul-escuro);
-      border: 2px solid #bae6fd;
-    }
+    .nav a.active { background: var(--azul-escuro); color: #fff; }
+    .nav a.inactive { background: rgba(255,255,255,0.88); color: var(--azul-escuro); border: 2px solid #bae6fd; }
 
     .card {
-      background: var(--creme);
-      border-radius: 22px;
-      padding: 18px 16px;
-      box-shadow: 0 12px 30px rgba(2, 62, 138, 0.12);
-      border: 3px solid #fff;
+      background: var(--creme); border-radius: 22px; padding: 20px 16px;
+      box-shadow: 0 12px 28px rgba(2, 62, 138, 0.12); border: 3px solid #fff;
+    }
+    .group { margin-bottom: 14px; }
+    label { display: block; font-weight: 800; font-size: 0.88rem; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 13px; border: 2px solid #bae6fd;
+      background: #fff; font-family: 'Nunito', sans-serif; font-size: 1rem;
+      font-weight: 700; color: var(--azul-escuro); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--rosa); }
+
+    .func-row { display: grid; grid-template-columns: 1fr 48px; gap: 8px; }
+    .btn-plus {
+      border: none; border-radius: 13px; background: var(--azul-escuro); color: #fff;
+      font-size: 1.4rem; font-weight: 900; cursor: pointer;
     }
 
-    .form-group {
-      margin-bottom: 14px;
+    .tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tipo-btn {
+      padding: 14px 10px; border-radius: 14px; border: 2px solid #bae6fd;
+      background: #fff; font-family: 'Nunito', sans-serif; font-weight: 900;
+      font-size: 1rem; color: var(--azul-escuro); cursor: pointer;
     }
+    .tipo-btn.ativo-entrada { background: #d1fae5; border-color: var(--verde); color: #065f46; }
+    .tipo-btn.ativo-saida { background: #ffe4e6; border-color: var(--vermelho); color: #9f1239; }
 
-    label {
-      display: block;
-      font-weight: 800;
-      font-size: 0.88rem;
-      margin-bottom: 5px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 12px;
-      border-radius: 13px;
-      border: 2px solid #bae6fd;
-      background: #fff;
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--azul-escuro);
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--rosa);
-      box-shadow: 0 0 0 3px rgba(255, 92, 138, 0.2);
-    }
-
-    .func-row {
-      display: grid;
-      grid-template-columns: 1fr 48px;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-add-func {
-      height: 48px;
-      border: none;
-      border-radius: 13px;
-      background: var(--azul-escuro);
-      color: #fff;
-      font-size: 1.4rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .hora-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
     .btn-agora {
-      margin-top: 4px;
-      background: none;
-      border: none;
-      color: var(--azul-medio);
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: underline;
+      padding: 12px 14px; border: none; border-radius: 13px; background: #e0f4ff;
+      color: var(--azul-escuro); font-family: 'Nunito', sans-serif; font-weight: 800;
+      font-size: 0.88rem; cursor: pointer;
     }
 
-    .preview-horas {
-      background: linear-gradient(135deg, #e0f4ff, #ffe6ef);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      margin-bottom: 14px;
-      border: 2px dashed var(--azul-claro);
-    }
-
-    .preview-horas span {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--azul-medio);
-    }
-
-    .preview-horas strong {
-      font-size: 1.4rem;
-      font-weight: 900;
-      color: var(--vermelho);
-    }
-
-    .btn-save {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 15px;
+    .btn-submit {
+      width: 100%; padding: 15px; border: none; border-radius: 15px;
       background: linear-gradient(135deg, var(--rosa), var(--vermelho));
-      color: #fff;
-      font-family: 'Nunito', sans-serif;
-      font-size: 1.02rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(230, 57, 70, 0.3);
+      color: #fff; font-family: 'Nunito', sans-serif; font-size: 1.05rem;
+      font-weight: 900; cursor: pointer; margin-top: 4px;
     }
-
-    .btn-save:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-submit:disabled { opacity: 0.65; }
 
     .toast {
-      margin-top: 12px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-      display: none;
+      margin-top: 12px; padding: 11px; border-radius: 12px; text-align: center;
+      font-weight: 800; font-size: 0.9rem; display: none;
     }
-    .toast.success { display: block; background: #d1fae5; color: #065f46; }
-    .toast.error { display: block; background: #fee2e2; color: #991b1b; }
+    .toast.ok { display: block; background: #d1fae5; color: #065f46; }
+    .toast.err { display: block; background: #fee2e2; color: #991b1b; }
 
-    /* Modal Cadastrar Funcionário */
     .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 62, 138, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 99;
+      position: fixed; inset: 0; background: rgba(2, 62, 138, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
     }
     .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--creme);
-      width: 100%;
-      max-width: 360px;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 18px 36px rgba(0,0,0,0.22);
-    }
+    .modal { background: var(--creme); width: 100%; max-width: 350px; border-radius: 20px; padding: 20px; }
     .modal h2 { font-size: 1.15rem; font-weight: 900; margin-bottom: 12px; }
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-    .btn-modal {
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-cancel { background: #e0f4ff; color: var(--azul-escuro); }
-    .btn-confirm { background: linear-gradient(135deg, var(--rosa), var(--vermelho)); color: #fff; }
+    .modal-btns button { padding: 11px; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <div class="header">
       <img src="logo.jpeg" alt="Palácio do Sorvete" class="logo" onerror="this.style.display='none'">
-      <h1>Controle de Horas</h1>
-      <p>Palácio do Sorvete</p>
+      <h1>Palácio do Sorvete</h1>
     </div>
 
     <div class="nav">
-      <a href="index.html" class="active">📝 Lançar Dia</a>
-      <a href="consulta.html" class="inactive">📋 Consultar Dias</a>
+      <a href="index.html" class="active">Lançar</a>
+      <a href="consulta.html" class="inactive">Consulta</a>
     </div>
 
-    <div class="card">
-      <form id="formLancamento">
-        <div class="form-group">
-          <label for="funcionario">👤 Funcionário</label>
-          <div class="func-row">
-            <select id="funcionario" required>
-              <option value="">Carregando...</option>
-            </select>
-            <button type="button" class="btn-add-func" title="Cadastrar novo funcionário" onclick="abrirModalFunc()">+</button>
-          </div>
+    <form class="card" id="formBatida">
+      <div class="group">
+        <label for="funcionario">Funcionário</label>
+        <div class="func-row">
+          <select id="funcionario" required>
+            <option value="">Carregando...</option>
+          </select>
+          <button type="button" class="btn-plus" onclick="abrirModal()" title="Cadastrar funcionário">+</button>
         </div>
+      </div>
 
-        <div class="form-group">
-          <label for="data">📅 Data Trabalhada</label>
-          <input type="date" id="data" required>
+      <div class="group">
+        <label>Tipo de batida</label>
+        <div class="tipo-grid">
+          <button type="button" class="tipo-btn ativo-entrada" id="btnEntrada" onclick="setTipo('ENTRADA')">Entrada</button>
+          <button type="button" class="tipo-btn" id="btnSaida" onclick="setTipo('SAIDA')">Saída</button>
         </div>
+      </div>
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="entrada">⏰ Entrada</label>
-            <input type="time" id="entrada" required>
-            <button type="button" class="btn-agora" onclick="definirHoraAtual('entrada')">Usar hora atual</button>
-          </div>
-          <div class="form-group">
-            <label for="saida">🏁 Saída</label>
-            <input type="time" id="saida" required>
-            <button type="button" class="btn-agora" onclick="definirHoraAtual('saida')">Usar hora atual</button>
-          </div>
+      <div class="group">
+        <label for="data">Data</label>
+        <input type="date" id="data" required>
+      </div>
+
+      <div class="group">
+        <label for="hora">Horário</label>
+        <div class="hora-row">
+          <input type="time" id="hora" required>
+          <button type="button" class="btn-agora" onclick="preencherAgora()">Agora</button>
         </div>
+      </div>
 
-        <div class="preview-horas">
-          <span>Total estimado no dia</span>
-          <strong id="totalHoras">00h 00min</strong>
-        </div>
-
-        <div class="form-group">
-          <label for="observacao">💬 Observação (opcional)</label>
-          <textarea id="observacao" rows="2" placeholder="Ex: Cobri horário da tarde, movimento alto..."></textarea>
-        </div>
-
-        <button type="submit" class="btn-save" id="btnSalvar">Salvar Lançamento</button>
-      </form>
-
+      <button type="submit" class="btn-submit" id="btnSalvar">Registrar</button>
       <div id="toast" class="toast"></div>
-    </div>
+    </form>
   </div>
 
-  <!-- Modal para cadastrar funcionário -->
   <div id="modalFunc" class="modal-bg">
     <div class="modal">
-      <h2>👤 Novo Funcionário</h2>
-      <label for="novoNomeFunc">Nome completo ou apelido</label>
-      <input type="text" id="novoNomeFunc" placeholder="Ex: Maria Silva">
+      <h2>Novo funcionário</h2>
+      <input type="text" id="nomeFunc" placeholder="Ex: Vinicius">
       <div class="modal-btns">
-        <button type="button" class="btn-modal btn-cancel" onclick="fecharModalFunc()">Cancelar</button>
-        <button type="button" class="btn-modal btn-confirm" onclick="salvarFuncionario()">Cadastrar</button>
+        <button type="button" style="background:#e0f4ff;color:#023e8a" onclick="fecharModal()">Cancelar</button>
+        <button type="button" style="background:#023e8a;color:#fff" onclick="salvarFunc()">Salvar</button>
       </div>
     </div>
   </div>
 
   <script>
-    // 👇 COLE A URL DO SEU GOOGLE APPS SCRIPT AQUI
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwWQjlKBkvBm-2LNXR2lSASPngw1XLv3hap-lr7i4AQ8ET0bb_c8HYn-43X3h7H36AL4A/exec';
+    // 👇 COLE A URL DO SEU APPS SCRIPT AQUI
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycAMQOdLSkzDZYt_r2UeMXiu3thHSc7VzoZVlQhjuF1QBGatvtscf9oU_uk2yz9OY8Xw/exec';
 
+    let tipoAtual = 'ENTRADA';
     const selectFunc = document.getElementById('funcionario');
     const inputData = document.getElementById('data');
-    const inputEntrada = document.getElementById('entrada');
-    const inputSaida = document.getElementById('saida');
-    const inputObs = document.getElementById('observacao');
-    const totalHorasEl = document.getElementById('totalHoras');
-    const btnSalvar = document.getElementById('btnSalvar');
+    const inputHora = document.getElementById('hora');
     const toast = document.getElementById('toast');
 
-    function horaAtualStr() {
+    function horaAgora() {
       const d = new Date();
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
-    function definirHoraAtual(campo) {
-      document.getElementById(campo).value = horaAtualStr();
-      atualizarPreview();
+    function preencherAgora() {
+      inputHora.value = horaAgora();
     }
 
-    // Preencher data e horário atual automaticamente (totalmente editáveis)
-    inputData.value = new Date().toISOString().split('T')[0];
-    inputEntrada.value = horaAtualStr();
-    inputSaida.value = horaAtualStr();
-
-    function atualizarPreview() {
-      const e = inputEntrada.value;
-      const s = inputSaida.value;
-      if (!e || !s) {
-        totalHorasEl.textContent = '--:--';
-        return;
-      }
-      const [h1, m1] = e.split(':').map(Number);
-      const [h2, m2] = s.split(':').map(Number);
-      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
-      if (diff < 0) diff += 24 * 60;
-      const h = Math.floor(diff / 60);
-      const m = diff % 60;
-      totalHorasEl.textContent = `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}min`;
+    function setTipo(tipo) {
+      tipoAtual = tipo;
+      document.getElementById('btnEntrada').className = 'tipo-btn' + (tipo === 'ENTRADA' ? ' ativo-entrada' : '');
+      document.getElementById('btnSaida').className = 'tipo-btn' + (tipo === 'SAIDA' ? ' ativo-saida' : '');
     }
 
-    inputEntrada.addEventListener('input', atualizarPreview);
-    inputSaida.addEventListener('input', atualizarPreview);
-    atualizarPreview();
-
-    function mostrarToast(msg, tipo) {
+    function mostrarToast(msg, ok) {
       toast.textContent = msg;
-      toast.className = `toast ${tipo}`;
-      setTimeout(() => { toast.className = 'toast'; }, 4000);
+      toast.className = 'toast ' + (ok ? 'ok' : 'err');
+      setTimeout(() => { toast.className = 'toast'; }, 3500);
     }
 
-    function popularSelect(lista, selecionar = '') {
-      if (!lista || lista.length === 0) {
-        selectFunc.innerHTML = '<option value="">Cadastre no botão +</option>';
-        return;
-      }
-      selectFunc.innerHTML = '<option value="">Selecione...</option>' +
-        lista.map(nome => `<option value="${nome}" ${nome === selecionar ? 'selected' : ''}>${nome}</option>`).join('');
-    }
+    inputData.value = new Date().toISOString().split('T')[0];
+    preencherAgora();
 
     async function carregarFuncionarios(selecionar = '') {
       if (SCRIPT_URL.includes('COLE_SUA_URL')) {
@@ -389,86 +204,64 @@
       try {
         const res = await fetch(SCRIPT_URL);
         const json = await res.json();
-        popularSelect(json.funcionarios || [], selecionar);
-      } catch (err) {
+        const lista = json.funcionarios || [];
+        selectFunc.innerHTML = '<option value="">Selecione...</option>' +
+          lista.map(n => `<option value="${n}" ${n === selecionar ? 'selected' : ''}>${n}</option>`).join('');
+      } catch {
         selectFunc.innerHTML = '<option value="">Erro ao carregar</option>';
       }
     }
 
-    function abrirModalFunc() {
-      document.getElementById('novoNomeFunc').value = '';
+    function abrirModal() {
+      document.getElementById('nomeFunc').value = '';
       document.getElementById('modalFunc').classList.add('open');
-      setTimeout(() => document.getElementById('novoNomeFunc').focus(), 100);
     }
 
-    function fecharModalFunc() {
+    function fecharModal() {
       document.getElementById('modalFunc').classList.remove('open');
     }
 
-    async function salvarFuncionario() {
-      const nome = document.getElementById('novoNomeFunc').value.trim();
+    async function salvarFunc() {
+      const nome = document.getElementById('nomeFunc').value.trim();
       if (!nome) return;
-      if (SCRIPT_URL.includes('COLE_SUA_URL')) {
-        mostrarToast('⚠️ Configure a URL do Google Apps Script primeiro!', 'error');
-        return;
-      }
-
-      fecharModalFunc();
-      mostrarToast('Cadastrando funcionário...', 'success');
-
-      try {
-        await fetch(SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'addFuncionario', nome })
-        });
-        setTimeout(() => {
-          carregarFuncionarios(nome);
-          mostrarToast(`✅ "${nome}" cadastrado!`, 'success');
-        }, 700);
-      } catch (err) {
-        mostrarToast('❌ Erro ao cadastrar funcionário.', 'error');
-      }
+      fecharModal();
+      await fetch(SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'addFuncionario', nome })
+      });
+      setTimeout(() => {
+        carregarFuncionarios(nome);
+        mostrarToast(`"${nome}" cadastrado.`, true);
+      }, 650);
     }
 
-    document.getElementById('formLancamento').addEventListener('submit', async (ev) => {
+    document.getElementById('formBatida').addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      if (SCRIPT_URL.includes('COLE_SUA_URL')) {
-        mostrarToast('⚠️ Configure a URL do Google Apps Script primeiro!', 'error');
-        return;
-      }
-
-      btnSalvar.disabled = true;
-      btnSalvar.textContent = 'Salvando...';
-
-      const payload = {
-        action: 'add',
-        funcionario: selectFunc.value,
-        data: inputData.value,
-        entrada: inputEntrada.value,
-        saida: inputSaida.value,
-        observacao: inputObs.value.trim()
-      };
+      if (!selectFunc.value) return;
+      const btn = document.getElementById('btnSalvar');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
 
       try {
         await fetch(SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
+          method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            action: 'addBatida',
+            funcionario: selectFunc.value,
+            tipo: tipoAtual,
+            data: inputData.value,
+            hora: inputHora.value
+          })
         });
-
-        mostrarToast('✅ Dia salvo com sucesso na planilha!', 'success');
-        inputObs.value = '';
-        inputEntrada.value = horaAtualStr();
-        inputSaida.value = horaAtualStr();
-        atualizarPreview();
-      } catch (err) {
-        mostrarToast('❌ Erro ao salvar. Tente novamente.', 'error');
+        mostrarToast(`${tipoAtual === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada!`, true);
+        preencherAgora();
+      } catch {
+        mostrarToast('Erro ao registrar.', false);
       } finally {
-        btnSalvar.disabled = false;
-        btnSalvar.textContent = 'Salvar Lançamento';
+        btn.disabled = false;
+        btn.textContent = 'Registrar';
       }
     });
 
